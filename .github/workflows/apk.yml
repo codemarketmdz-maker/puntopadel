@@ -1,0 +1,24 @@
+name: APK PuntoPadel
+on:
+  push:
+    paths: ['puntopadel.zip', '.github/workflows/apk.yml']
+  workflow_dispatch:
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o puntopadel.zip -d app
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: subosito/flutter-action@v2
+        with: {channel: stable}
+      - working-directory: app
+        run: |
+          flutter create --platforms=android --org ar.puntopadel --project-name puntopadel .
+          sed -i 's/android:label="puntopadel"/android:label="PuntoPádel"/' android/app/src/main/AndroidManifest.xml
+          flutter build apk --debug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PuntoPadel-apk
+          path: app/build/app/outputs/flutter-apk/app-debug.apk

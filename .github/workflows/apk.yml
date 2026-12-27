@@ -17,8 +17,17 @@ jobs:
         run: |
           flutter create --platforms=android --org ar.puntopadel --project-name puntopadel .
           sed -i 's/android:label="puntopadel"/android:label="PuntoPádel"/' android/app/src/main/AndroidManifest.xml
-          sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <application#' android/app/src/main/AndroidManifest.xml
+          sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/><uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n    <application#' android/app/src/main/AndroidManifest.xml
           sed -i '0,/<\/intent-filter>/s##</intent-filter><intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="puntopadel" android:host="auth"/></intent-filter><meta-data android:name="flutter_deeplinking_enabled" android:value="false"/>#' android/app/src/main/AndroidManifest.xml
+          mkdir -p android/app/src/main/res/values
+          cat > android/app/src/main/res/values/firebase.xml <<'XML'
+          <resources>
+            <string name="google_app_id" translatable="false">1:834343047608:android:86aa26cb3cc72c31c9bf4d</string>
+            <string name="gcm_defaultSenderId" translatable="false">834343047608</string>
+            <string name="project_id" translatable="false">puntopadel-1dec2</string>
+            <string name="google_api_key" translatable="false">AIzaSyDCt5N20Bwkkk4tzXi4I6GBsmdNs1j-FZ0</string>
+          </resources>
+          XML
           flutter build apk --release --build-number=${{ github.run_number }}
       - name: Firmar APK
         env:

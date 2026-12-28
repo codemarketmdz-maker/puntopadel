@@ -29,7 +29,7 @@ jobs:
           </resources>
           XML
           cp -r icons/. android/app/src/main/res/
-          flutter build apk --release --build-number=${{ github.run_number }}
+          flutter build apk --release --target-platform android-arm,android-arm64 --build-number=${{ github.run_number }}
       - name: Firmar APK
         env:
           KS_B64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -40,6 +40,16 @@ jobs:
           SIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
           "$SIGNER" sign --ks "$RUNNER_TEMP/clave.p12" --ks-key-alias puntopadel --ks-pass env:KS_PASS --out PuntoPadel.apk app/build/app/outputs/flutter-apk/app-release.apk
           "$SIGNER" verify PuntoPadel.apk
+      - name: Publicar actualización
+        env:
+          KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          URL: https://rddurbyciycshidfxrsg.supabase.co
+        run: |
+          test -n "$KEY" || { echo "Sin SUPABASE_SECRET_KEY: no se publica"; exit 0; }
+          curl -fsS -X POST "$URL/storage/v1/object/apk/PuntoPadel.apk" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" \
+            -H "x-upsert: true" -H "Content-Type: application/vnd.android.package-archive" --data-binary @PuntoPadel.apk
+          curl -fsS -X POST "$URL/rest/v1/app_version" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" \
+            -H "Prefer: resolution=merge-duplicates" -H "Content-Type: application/json" -d '{"id":1,"build":${{ github.run_number }}}'
       - uses: actions/upload-artifact@v4
         with:
           name: PuntoPadel-apk

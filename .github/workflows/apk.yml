@@ -17,7 +17,7 @@ jobs:
         run: |
           flutter create --platforms=android --org ar.puntopadel --project-name puntopadel .
           sed -i 's/android:label="puntopadel"/android:label="PuntoPádel"/' android/app/src/main/AndroidManifest.xml
-          sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/><uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n    <application#' android/app/src/main/AndroidManifest.xml
+          sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/><uses-permission android:name="android.permission.POST_NOTIFICATIONS"/><uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>\n    <application#' android/app/src/main/AndroidManifest.xml
           sed -i '0,/<\/intent-filter>/s##</intent-filter><intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="puntopadel" android:host="auth"/></intent-filter><meta-data android:name="flutter_deeplinking_enabled" android:value="false"/>#' android/app/src/main/AndroidManifest.xml
           mkdir -p android/app/src/main/res/values
           cat > android/app/src/main/res/values/firebase.xml <<'XML'

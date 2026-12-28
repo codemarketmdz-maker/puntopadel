@@ -28,6 +28,7 @@ jobs:
             <string name="google_api_key" translatable="false">AIzaSyDCt5N20Bwkkk4tzXi4I6GBsmdNs1j-FZ0</string>
           </resources>
           XML
+          cp -r icons/. android/app/src/main/res/
           flutter build apk --release --build-number=${{ github.run_number }}
       - name: Firmar APK
         env:

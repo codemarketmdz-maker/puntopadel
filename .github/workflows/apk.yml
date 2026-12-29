@@ -29,6 +29,8 @@ jobs:
           </resources>
           XML
           cp -r icons/. android/app/src/main/res/
+          sed -i 's/FlutterActivity/FlutterFragmentActivity/g' android/app/src/main/kotlin/ar/puntopadel/puntopadel/MainActivity.kt
+          sed -i 's#<application#<uses-permission android:name="android.permission.USE_BIOMETRIC"/>\n    <application#' android/app/src/main/AndroidManifest.xml
           flutter build apk --release --target-platform android-arm,android-arm64 --build-number=${{ github.run_number }}
       - name: Firmar APK
         env:

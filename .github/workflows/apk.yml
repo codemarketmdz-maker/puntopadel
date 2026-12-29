@@ -40,6 +40,17 @@ jobs:
           SIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
           "$SIGNER" sign --ks "$RUNNER_TEMP/clave.p12" --ks-key-alias puntopadel --ks-pass env:KS_PASS --out PuntoPadel.apk app/build/app/outputs/flutter-apk/app-release.apk
           "$SIGNER" verify PuntoPadel.apk
+      - name: Archivo para Google Play
+        env:
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          (cd app && flutter build appbundle --release --dart-define=PLAY=true --build-number=${{ github.run_number }})
+          jarsigner -keystore "$RUNNER_TEMP/clave.p12" -storetype PKCS12 -storepass:env KS_PASS \
+            -signedjar PuntoPadel.aab app/build/app/outputs/bundle/release/app-release.aab puntopadel
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PuntoPadel-play
+          path: PuntoPadel.aab
       - name: Publicar actualización
         env:
           KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
